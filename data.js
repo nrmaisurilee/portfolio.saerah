@@ -3,8 +3,13 @@
 
 const email = "nmaisarah.roszalii@gmail.com";
 
-// The big sentence. It fills in while you scroll.
-const statement = "I keep systems running. I teach people to build. And I stay curious about how minds work.";
+// The four posters while you scroll. "big" is the large word behind the photo.
+const chapters = [
+  { big: "Maisarah", title: "Nur Maisarah Roszali", text: "Engineering technologist and educator, working where IT meets how people learn.", hint: "Rub the photo" },
+  { id: "it", big: "IT", title: "I keep systems running", text: "And I build new ones. NGO-IMS is my master’s project for an NGO in Sabah.", button: "Try the system", opens: "systemBox" },
+  { id: "education", big: "Educator", title: "I teach by making things", text: "Robotics, AI and coding in Ipoh, from age 3 to adults.", button: "Try a lesson", opens: "lessonBox" },
+  { id: "psychology", big: "Curious", title: "I like how minds work", text: "Psychology is a personal interest that grew while I worked at QC Group.", button: "Test your memory", opens: "memoryBox" }
+];
 
 const villages = ["Pulau Berhala", "Kg. Bokara", "Kg. Sungai Lokan"];
 const families = [
@@ -17,8 +22,7 @@ const programmes = [
   { name: "Robotics", who: "Ages 3 to 17", how: "Hands-on projects with Arduino, ESP32, sensors and motors" },
   { name: "PictoBlox", who: "8-year-olds", how: "First coding lesson, ending with their own quiz game" },
   { name: "Canva Creators", who: "Upper primary", how: "8 weeks, 90 minutes a week, with a final project" },
-  { name: "Java", who: "Secondary school", how: "40-lesson outline, slides ready for the first 15" },
-  { name: "C++", who: "Secondary school", how: '40-week outline, browser only. <a href="https://cplusplusprogram.netlify.app">Lesson site</a>' },
+  { name: "Coding", who: "Secondary school", how: "Python, C++ and Java basics" },
   { name: "AI for adults", who: "Around 12 learners", how: "Group sessions and one-to-one coaching" }
 ];
 

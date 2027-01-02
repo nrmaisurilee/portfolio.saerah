@@ -1,42 +1,18 @@
 // scroll.js
-// Things that move while you scroll.
+// Everything that follows the scroll. collage.js reads "story.place".
 
-const noMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-// 1. Headings slide up when they come into view
-if (!noMotion) {
-  const watcher = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        entry.target.classList.remove("wait");
-        watcher.unobserve(entry.target);
-      }
-    });
-  }, { rootMargin: "0px 0px -8% 0px" });
-
-  document.querySelectorAll(".part h2, .part .lead").forEach((item) => {
-    item.classList.add("wait");
-    watcher.observe(item);
-  });
-}
-
-// 2. The sentence, the sample system and the road follow the scroll
-const statementBox = document.getElementById("statement");
-const words = [...statementBox.querySelectorAll("span")];
-const appBox = document.querySelector(".app");
+const story = {
+  box: document.getElementById("story"),
+  place: 0,                                   // 0 = first scene, 3 = last scene
+  panels: [...document.querySelectorAll(".chapter")],
+  dots: [...document.querySelectorAll(".dots i")]
+};
 const road = document.getElementById("road");
 const track = document.getElementById("track");
-const car = document.getElementById("car");
-const wheels = car.querySelectorAll(".wheel");
+const walker = document.getElementById("walker");
 let extra = 0;       // how far the road moves sideways
-let carX = 0;
-
-function measure() {
-  if (noMotion) return;
-  extra = Math.max(0, track.offsetWidth - innerWidth);
-  road.style.height = `calc(100vh + ${extra}px)`;
-  update();
-}
+let walkX = 0;
+let roadVisible = false;
 
 // 0 when the box reaches the top of the screen, 1 when it is about to leave
 function progress(box) {
@@ -44,37 +20,90 @@ function progress(box) {
   return Math.min(1, Math.max(0, -place.top / Math.max(1, place.height - innerHeight)));
 }
 
+// Each scene stays for a while, then moves to the next one
+function placeFromScroll(amount) {
+  const raw = amount * (chapters.length - 1 + 0.45);
+  const scene = Math.min(chapters.length - 1, Math.floor(raw));
+  if (scene === chapters.length - 1) return scene;
+  const move = Math.min(1, Math.max(0, (raw - scene - 0.42) / 0.58));
+  return scene + move * move * (3 - 2 * move);
+}
+
 function update() {
-  const filled = progress(statementBox) * 1.25 * words.length;
-  words.forEach((word, i) => word.classList.toggle("on", i < filled + 1));
-
-  const top = appBox.getBoundingClientRect().top;
-  const near = Math.min(1, Math.max(0, 1 - (top - innerHeight * 0.25) / (innerHeight * 0.75)));
-  appBox.style.transform = near < 1 ? `scale(${0.86 + near * 0.14})` : "";
-
-  track.style.transform = `translateX(${-progress(road) * extra}px)`;
+  story.place = placeFromScroll(progress(story.box));
+  if (calm) story.place = Math.round(story.place);
+  story.panels.forEach((panel, i) => {
+    const away = story.place - i;
+    const show = Math.max(0, 1 - Math.abs(away) * 4.5);
+    panel.style.opacity = show;
+    panel.style.visibility = show > 0.02 ? "visible" : "hidden";
+    panel.style.transform = `translateY(${Math.abs(away) * 90}px) rotate(${[-1.6, 1.2, -1, 1.4][i] + away * 9}deg)`;
+  });
+  story.dots.forEach((dot, i) => dot.classList.toggle("now", i === Math.round(story.place)));
+  if (!calm) track.style.transform = `translateX(${-progress(road) * extra}px)`;
 }
 
-// The robot catches up smoothly
-function drive() {
-  const goal = innerWidth * 0.05 + progress(road) * (innerWidth * 0.9 - 120);
-  const step = (goal - carX) * 0.09;
-  carX += step;
-  car.style.transform = `translateX(${carX}px) rotate(${Math.max(-7, Math.min(7, -step * 0.5))}deg)`;
-  const turn = (carX + progress(road) * extra) * 3;
-  wheels.forEach((wheel) => (wheel.style.transform = `rotate(${turn}deg)`));
-  if (roadVisible) requestAnimationFrame(drive);
+function measure() {
+  if (!calm) {
+    extra = Math.max(0, track.offsetWidth - document.documentElement.clientWidth);
+    road.style.height = `calc(100vh + ${extra}px)`;
+  }
+  update();
 }
 
-let roadVisible = false;
-if (!noMotion) {
+// Maisarah walks along the road. She moves in small steps, like a paper puppet.
+function walk(time) {
+  const goal = innerWidth * 0.04 + progress(road) * (innerWidth * 0.92 - walker.offsetWidth);
+  const step = (goal - walkX) * 0.09;
+  walkX += step;
+  const walking = Math.abs(step) > 0.15;
+  const foot = walking ? Math.floor(time / 130) % 4 : 0;
+  const lean = [0, 2.4, 0, -2.4][foot];
+  const lift = foot % 2 ? -5 : 0;
+  walker.style.transform = `translate(${walkX}px, ${lift + 6}px) rotate(${lean}deg)`;
+  if (roadVisible) requestAnimationFrame(walk);
+}
+
+// Menu buttons go to a scene
+document.querySelectorAll("[data-go]").forEach((button) => button.addEventListener("click", () => {
+  const scene = Number(button.dataset.go);
+  const length = story.box.offsetHeight - innerHeight;
+  const top = story.box.offsetTop + ((scene + 0.15) / (chapters.length - 1 + 0.45)) * length;
+  scrollTo({ top, behavior: calm ? "auto" : "smooth" });
+}));
+
+// Boxes
+document.querySelectorAll("[data-open]").forEach((button) => button.addEventListener("click", () => {
+  document.getElementById(button.dataset.open).showModal();
+  document.body.style.overflow = "hidden";
+}));
+document.querySelectorAll("dialog").forEach((dialog) => {
+  dialog.querySelector("[data-close]").addEventListener("click", () => dialog.close());
+  dialog.addEventListener("close", () => (document.body.style.overflow = ""));
+});
+
+// Headings, rows and tools slide up, one after another
+if (!calm) {
+  const watcher = new IntersectionObserver((entries) => {
+    entries.filter((entry) => entry.isIntersecting).forEach((entry, i) => {
+      setTimeout(() => entry.target.classList.remove("wait"), i * 70);
+      watcher.unobserve(entry.target);
+    });
+  }, { rootMargin: "0px 0px -6% 0px" });
+  document.querySelectorAll("#background h2, #background .rows > div, .tools li, .end h2, .end .mail, .end .btn").forEach((item) => {
+    item.classList.add("slide", "wait");
+    watcher.observe(item);
+  });
+
   new IntersectionObserver((entries) => {
     const now = entries[0].isIntersecting;
-    if (now && !roadVisible) requestAnimationFrame(drive);
+    if (now && !roadVisible) requestAnimationFrame(walk);
     roadVisible = now;
   }).observe(road);
-  addEventListener("scroll", update, { passive: true });
-  addEventListener("resize", measure);
-  document.fonts.ready.then(measure);
-  measure();
 }
+
+addEventListener("scroll", update, { passive: true });
+addEventListener("resize", measure);
+document.fonts.ready.then(measure);
+startMotionButton();
+measure();

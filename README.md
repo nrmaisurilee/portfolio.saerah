@@ -1,15 +1,20 @@
 # My portfolio
 
-Open `index.html` in a browser. It needs internet for the font and Three.js.
+Open `index.html` in a browser. It needs internet for the fonts.
+All files stay in the same folder.
 
 | File | What it does |
 |---|---|
-| `js/data.js` | All the words. Start here. |
-| `js/style.js` | Colours, sizes and layout |
-| `js/page.js` | The HTML for each part |
-| `js/robot3d.js` | The 3D robot, and the paint that shows the inside |
-| `js/scroll.js` | The sentence, headings and road that move on scroll |
-| `js/demo.js` | The small NGO-IMS sample |
-| `js/lesson.js` | The lunchbox lesson |
-| `js/memory.js` | The memory experiment |
-| `js/main.js` | Starts everything |
+| `data.js` | All the words. Start here. |
+| `style.js` | Colours, sizes and layout |
+| `page.js` | The HTML for each part |
+| `collage.js` | The paper posters, stickers and torn strips |
+| `color.webp`, `navy.webp`, `pink.webp` | My photo, printed in three colours |
+| `thumbs.webp`, `thumbsnavy.webp` | Photo for the IT poster |
+| `teach.webp`, `teachpink.webp` | Photo for the Educator poster |
+| `scroll.js` | Everything that follows the scroll |
+| `motion.js` | The button for phones with Reduce Motion |
+| `demo.js` | The small NGO-IMS sample |
+| `lesson.js` | The lunchbox lesson |
+| `memory.js` | The memory experiment |
+| `main.js` | Starts everything |

@@ -5,31 +5,35 @@ function rows(list) {
   return `<dl class="rows">${list.map(([left, title, text]) => `<div><dt>${left}</dt><dd><b>${title}</b>${text}</dd></div>`).join("")}</dl>`;
 }
 
-function heroPart() {
+function storyPart() {
   return `
-  <header class="hero">
-    <nav aria-label="Main"><a href="#it">IT</a><a href="#education">Education</a><a href="#psychology">Psychology</a><a href="#contact">Contact</a></nav>
-    <canvas id="stage" role="img" aria-label="A robot teacher in a graduation cap. Wipe across it to see a brain and wires inside."></canvas>
-    <div class="band">
-      <h1>Nur Maisarah Roszali</h1>
-      <div>
-        <p>Engineering technologist and educator, working where IT meets how people learn.</p>
-        <button type="button" class="btn dark" id="lookInside" aria-pressed="false">Look inside</button>
-      </div>
+  <nav class="menu" aria-label="Main">
+    ${chapters.slice(1).map((c, i) => `<button type="button" data-go="${i + 1}">${["IT", "Education", "Psychology"][i]}</button>`).join("")}
+    <a href="#contact">Contact</a>
+  </nav>
+  <header class="story" id="story">
+    <div class="screen">
+      <canvas id="stage" role="img" aria-label="A paper collage with a printed photo of Maisarah, wearing glasses, a pink headscarf and a navy blazer."></canvas>
+      ${chapters.map((c, i) => `
+      <div class="chapter" ${c.id ? `id="${c.id}"` : ""}>
+        ${i === 0 ? `<h1>${c.title}</h1>` : `<h2>${c.title}</h2>`}
+        <p>${c.text}</p>
+        ${c.button ? `<button type="button" class="btn" data-open="${c.opens}">${c.button}</button>` : `<span class="hint">${c.hint}</span>`}
+      </div>`).join("")}
+      <div class="dots" aria-hidden="true">${chapters.map(() => "<i></i>").join("")}</div>
     </div>
-  </header>`;
+  </header>
+  <button type="button" class="motion" id="motionButton" hidden>Turn on animation</button>`;
 }
 
-function statementPart() {
-  return `
-  <section class="statement" id="statement">
-    <p>${statement.split(" ").map((word) => `<span>${word}</span>`).join(" ")}</p>
-  </section>`;
+// A box that opens over the page
+function box(id, label, content) {
+  return `<dialog id="${id}" aria-label="${label}"><button type="button" class="close" data-close>Close</button>${content}</dialog>`;
 }
 
 function itPart() {
   return `
-  <section class="part blue" id="it">
+  <section class="part blue">
     <div class="intro">
       <h2>One family, one record.</h2>
       <p class="lead">NGO-IMS is my master’s project for Roots of Borneo in Sandakan, Sabah. Try to register Rahman twice.</p>
@@ -68,7 +72,7 @@ function itPart() {
     <p class="small">A small sample with made-up families. The dashboard is my Figma design with sample figures.</p>
     <div class="facts">
       <div><h3>14 tables</h3><p>Designed after interviewing the NGO’s staff with my teammate.</p></div>
-      <div><h3>Four user roles</h3><p>Built in Laravel, so people see only what they need.</p></div>
+      <div><h3>Four user roles</h3><p>Being built in Laravel, so people see only what they need.</p></div>
       <div><h3>Works without signal</h3><p>Designed to run from one laptop. Tap Online to test it.</p></div>
     </div>
   </section>`;
@@ -76,7 +80,7 @@ function itPart() {
 
 function educationPart() {
   return `
-  <section class="part" id="education">
+  <section class="part">
     <div class="intro">
       <h2>Start with something they know.</h2>
       <p class="lead">I teach 15 students and around 12 adults at Lumina AI in Ipoh. This is how an 8-year-old meets a list.</p>
@@ -94,10 +98,10 @@ function educationPart() {
 
 function psychologyPart() {
   return `
-  <section class="part blue" id="psychology">
+  <section class="part blue">
     <div class="intro">
       <h2>Same letters, better memory.</h2>
-      <p class="lead">Psychology is a personal interest. I learned a lot about it while working at QC Group, and it shapes how I teach. Try this two-round experiment to see why I break big topics into small groups.</p>
+      <p class="lead">Two short rounds. See why I break big topics into small groups.</p>
     </div>
     <div class="panel lab">
       <div>
@@ -118,7 +122,7 @@ function psychologyPart() {
         <p id="result" aria-live="polite">Your score stays on this page.</p>
       </div>
     </div>
-    <p class="small">My research group at UPSI is also planning a study on how teachers and students experience generative AI in ICT lessons.</p>
+    <p class="small">My research group at UPSI is also studying the strategies IT students use when they learn with generative AI.</p>
   </section>`;
 }
 
@@ -141,22 +145,9 @@ function roadPart() {
           <p><a href="#contact">Say hello</a></p>
         </article>
       </div>
-      <div class="line" aria-hidden="true">${carDrawing()}</div>
+      <div class="line"><img id="walker" src="color.webp" width="920" height="918" alt="Maisarah moving along the road"></div>
     </div>
   </section>`;
-}
-
-// The little robot that drives along the road
-function carDrawing() {
-  return `
-  <svg id="car" viewBox="0 0 120 110" width="120" height="110">
-    <path d="M60 22V10" stroke="#fff" stroke-width="4"/><circle cx="60" cy="8" r="6" fill="#ffc83d"/>
-    <rect x="30" y="20" width="60" height="42" rx="14" fill="#fff"/>
-    <rect x="37" y="28" width="46" height="26" rx="9" fill="#12304a"/>
-    <circle cx="54" cy="41" r="5" fill="#8fdcff"/><circle cx="72" cy="41" r="5" fill="#8fdcff"/>
-    <rect x="12" y="62" width="96" height="26" rx="12" fill="#5fb8ee"/>
-    ${[34, 86].map((x) => `<g class="wheel"><circle cx="${x}" cy="92" r="16" fill="#fff"/><circle cx="${x}" cy="92" r="7" fill="#12304a"/><path d="M${x} 78v28M${x - 14} 92h28" stroke="#a6dafa" stroke-width="3"/></g>`).join("")}
-  </svg>`;
 }
 
 function backgroundPart() {
@@ -173,6 +164,7 @@ function backgroundPart() {
 function contactPart() {
   return `
   <footer class="part end" id="contact">
+    <img class="me" src="color.webp" width="920" height="918" alt="">
     <h2>Let’s work together.</h2>
     <a class="mail" href="mailto:${email}">${email}</a>
     <button class="btn" type="button" id="copyButton">Copy email</button>
@@ -181,5 +173,8 @@ function contactPart() {
 
 function buildPage() {
   document.getElementById("app").innerHTML =
-    heroPart() + statementPart() + itPart() + educationPart() + psychologyPart() + roadPart() + backgroundPart() + contactPart();
+    storyPart() + roadPart() + backgroundPart() + contactPart() +
+    box("systemBox", "NGO-IMS sample", itPart()) +
+    box("lessonBox", "Sample lesson", educationPart()) +
+    box("memoryBox", "Memory experiment", psychologyPart());
 }
